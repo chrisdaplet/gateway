@@ -4,16 +4,6 @@
     "network": "base",
     "baseSymbol": "WETH",
     "quoteSymbol": "USDC",
-    "address": "0xb2cc224c1c9fee385f8ad6a55b4d94e92359dc59",
-    "baseTokenAddress": "0x4200000000000000000000000000000000000006",
-    "quoteTokenAddress": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
-    "feePct": 0.05
-  },
-  {
-    "type": "clmm",
-    "network": "base",
-    "baseSymbol": "WETH",
-    "quoteSymbol": "USDC",
     "address": "0xdbc6998296caa1652a810dc8d3baf4a8294330f1",
     "baseTokenAddress": "0x4200000000000000000000000000000000000006",
     "quoteTokenAddress": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
@@ -22,11 +12,51 @@
   {
     "type": "clmm",
     "network": "base",
+    "baseSymbol": "WETH",
+    "quoteSymbol": "USDC",
+    "address": "0xb2cc224c1c9fee385f8ad6a55b4d94e92359dc59",
+    "baseTokenAddress": "0x4200000000000000000000000000000000000006",
+    "quoteTokenAddress": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "feePct": 0.034
+  },
+  {
+    "type": "clmm",
+    "network": "base",
+    "baseSymbol": "WETH",
+    "quoteSymbol": "cbBTC",
+    "address": "0x22AEe3699b6A0fEd71490C103Bd4E5f3309891D5",
+    "baseTokenAddress": "0x4200000000000000000000000000000000000006",
+    "quoteTokenAddress": "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+    "feePct": 0.0085
+  },
+  {
+    "type": "clmm",
+    "network": "base",
     "baseSymbol": "cbBTC",
-    "quoteSymbol": "WETH",
-    "address": "0xEB86e058beC6e23F3fcbC90cAD58E3E4e5E41AED",
+    "quoteSymbol": "USDC",
+    "address": "0x4F5905e36ac07eE1F01ffB939aA7f212A58D5CDF",
     "baseTokenAddress": "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
-    "quoteTokenAddress": "0x4200000000000000000000000000000000000006",
+    "quoteTokenAddress": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "feePct": 0.01
+  },
+  {
+    "type": "clmm",
+    "network": "base",
+    "baseSymbol": "USDC",
+    "quoteSymbol": "USDT",
+    "address": "0xa41Bc0AFfbA7Fd420d186b84899d7ab2aC57fcD1",
+    "baseTokenAddress": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "quoteTokenAddress": "0xfde4C96c8593536E31F229EA8f37b2ADa2699bb2",
+    "feePct": 0.0009
+  },
+  {
+    "type": "clmm",
+    "network": "base",
+    "baseSymbol": "AERO",
+    "quoteSymbol": "USDC",
+    "address": "0xa4FDd479eda160671636e2eCF8f993Cbf86258a8",
+    "baseTokenAddress": "0x940181a94A35A4569E4529A3CDfB74e38FD98631",
+    "quoteTokenAddress": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
     "feePct": 0.05
   },
   {
@@ -36,6 +66,36 @@
     "quoteSymbol": "WETH",
     "address": "0x7f670f78B17dEC44d5Ef68a48740b6f8849cc2e6",
     "baseTokenAddress": "0x940181a94A35A4569E4529A3CDfB74e38FD98631",
+    "quoteTokenAddress": "0x4200000000000000000000000000000000000006",
+    "feePct": 0.05
+  },
+  {
+    "type": "clmm",
+    "network": "base",
+    "baseSymbol": "VIRTUAL",
+    "quoteSymbol": "WETH",
+    "address": "0x3f0296BF652e19bca772EC3dF08b32732F93014A",
+    "baseTokenAddress": "0x0b3e328455c4059EEb9e3f84b5543F74E24e7E1b",
+    "quoteTokenAddress": "0x4200000000000000000000000000000000000006",
+    "feePct": 0.0421
+  },
+  {
+    "type": "clmm",
+    "network": "base",
+    "baseSymbol": "WETH",
+    "quoteSymbol": "BRETT",
+    "address": "0x4e829F8A5213c42535AB84AA40BD4aDCCE9cBa02",
+    "baseTokenAddress": "0x4200000000000000000000000000000000000006",
+    "quoteTokenAddress": "0x532f27101965dd16442E59d40670FaF5eBB142E4",
+    "feePct": 0.2093
+  },
+  {
+    "type": "clmm",
+    "network": "base",
+    "baseSymbol": "cbBTC",
+    "quoteSymbol": "WETH",
+    "address": "0xEB86e058beC6e23F3fcbC90cAD58E3E4e5E41AED",
+    "baseTokenAddress": "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
     "quoteTokenAddress": "0x4200000000000000000000000000000000000006",
     "feePct": 0.05
   }
