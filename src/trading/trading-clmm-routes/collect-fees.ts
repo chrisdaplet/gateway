@@ -3,6 +3,7 @@ import { FastifyPluginAsync } from 'fastify';
 
 import { getEthereumChainConfig } from '../../chains/ethereum/ethereum.config';
 import { getSolanaChainConfig } from '../../chains/solana/solana.config';
+import { collectFees as aerodromeCollectFees } from '../../connectors/aerodrome/clmm-routes/collectFees';
 import { collectFees as meteoraCollectFees } from '../../connectors/meteora/clmm-routes/collectFees';
 import { collectFees as orcaCollectFees } from '../../connectors/orca/clmm-routes/collectFees';
 import { collectFees as pancakeswapCollectFees } from '../../connectors/pancakeswap/clmm-routes/collectFees';
@@ -44,7 +45,7 @@ function parseChainNetwork(chainNetwork: string): { chain: string; network: stri
 // Unified schema with connector field
 const UnifiedCollectFeesRequest = Type.Object({
   connector: Type.String({
-    description: 'Connector name (uniswap, pancakeswap, raydium, meteora, pancakeswap-sol, orca)',
+    description: 'Connector name (uniswap, pancakeswap, raydium, meteora, pancakeswap-sol, orca, aerodrome)',
     default: 'meteora',
     examples: ['meteora'],
   }),
@@ -107,6 +108,9 @@ export const collectFeesRoute: FastifyPluginAsync = async (fastify) => {
 
           case 'orca':
             return await orcaCollectFees(network, walletAddress, positionAddress);
+
+          case 'aerodrome':
+            return await aerodromeCollectFees(network, walletAddress, positionAddress);
 
           default:
             throw httpErrors.badRequest(`Unsupported connector: ${connector}`);

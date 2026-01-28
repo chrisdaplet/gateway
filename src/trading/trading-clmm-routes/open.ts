@@ -45,7 +45,7 @@ function parseChainNetwork(chainNetwork: string): { chain: string; network: stri
 // Unified schema with connector field
 const UnifiedOpenPositionRequest = Type.Object({
   connector: Type.String({
-    description: 'Connector name (uniswap, pancakeswap, raydium, meteora, pancakeswap-sol, orca)',
+    description: 'Connector name (uniswap, pancakeswap, raydium, meteora, pancakeswap-sol, orca, aerodrome)',
     default: 'meteora',
     examples: ['meteora'],
   }),
@@ -94,6 +94,7 @@ const UnifiedOpenPositionRequest = Type.Object({
 });
 
 // Import connector functions
+import { openPosition as aerodromeOpenPosition } from '../../connectors/aerodrome/clmm-routes/openPosition';
 import { openPosition as meteoraOpenPosition } from '../../connectors/meteora/clmm-routes/openPosition';
 import { openPosition as orcaOpenPosition } from '../../connectors/orca/clmm-routes/openPosition';
 import { openPosition as pancakeswapOpenPosition } from '../../connectors/pancakeswap/clmm-routes/openPosition';
@@ -205,6 +206,18 @@ export const openPositionRoute: FastifyPluginAsync = async (fastify) => {
               poolAddress,
               lowerPrice,
               upperPrice,
+              baseTokenAmount,
+              quoteTokenAmount,
+              slippagePct,
+            );
+
+          case 'aerodrome':
+            return await aerodromeOpenPosition(
+              network,
+              walletAddress,
+              lowerPrice,
+              upperPrice,
+              poolAddress,
               baseTokenAmount,
               quoteTokenAmount,
               slippagePct,

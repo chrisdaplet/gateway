@@ -3,6 +3,7 @@ import { FastifyPluginAsync, FastifyInstance } from 'fastify';
 
 import { getEthereumNetworkConfig } from '../../chains/ethereum/ethereum.config';
 import { getSolanaNetworkConfig } from '../../chains/solana/solana.config';
+import { getPoolInfo as aerodromeGetPoolInfo } from '../../connectors/aerodrome/clmm-routes/poolInfo';
 import { getPoolInfo as meteoraGetPoolInfo } from '../../connectors/meteora/clmm-routes/poolInfo';
 import { getPoolInfo as orcaGetPoolInfo } from '../../connectors/orca/clmm-routes/poolInfo';
 import { getPoolInfo as pancakeswapGetPoolInfo } from '../../connectors/pancakeswap/clmm-routes/poolInfo';
@@ -20,8 +21,8 @@ const CLMM_POOL_ADDRESS_EXAMPLE = '2sf5NYcY4zUPXUSmG6f66mskb24t5F8S11pC1Nz5nQT3'
  */
 const UnifiedPoolInfoRequestSchema = Type.Object({
   connector: Type.String({
-    description: 'CLMM connector (raydium, meteora, pancakeswap-sol, uniswap, pancakeswap, orca)',
-    enum: ['raydium', 'meteora', 'pancakeswap-sol', 'uniswap', 'pancakeswap', 'orca'],
+    description: 'CLMM connector (raydium, meteora, pancakeswap-sol, uniswap, pancakeswap, orca, aerodrome)',
+    enum: ['raydium', 'meteora', 'pancakeswap-sol', 'uniswap', 'pancakeswap', 'orca', 'aerodrome'],
     default: 'meteora',
     examples: ['meteora'],
   }),
@@ -97,6 +98,8 @@ async function getEthereumPoolInfo(
       return await uniswapGetPoolInfo(fastify, network, poolAddress);
     case 'pancakeswap':
       return await pancakeswapGetPoolInfo(fastify, network, poolAddress);
+    case 'aerodrome':
+      return await aerodromeGetPoolInfo(network, poolAddress);
     default:
       throw fastify.httpErrors.badRequest(`Unsupported Ethereum CLMM connector: ${connector}`);
   }

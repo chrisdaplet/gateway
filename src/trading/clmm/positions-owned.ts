@@ -3,6 +3,7 @@ import { FastifyPluginAsync, FastifyInstance } from 'fastify';
 
 import { getEthereumChainConfig } from '../../chains/ethereum/ethereum.config';
 import { getSolanaChainConfig } from '../../chains/solana/solana.config';
+import { getPositionsOwned as aerodromeGetPositionsOwned } from '../../connectors/aerodrome/clmm-routes/positionsOwned';
 import { getPositionsOwned as meteoraGetPositionsOwned } from '../../connectors/meteora/clmm-routes/positionsOwned';
 import { getPositionsOwned as orcaGetPositionsOwned } from '../../connectors/orca/clmm-routes/positionsOwned';
 import { getPositionsOwned as pancakeswapGetPositionsOwned } from '../../connectors/pancakeswap/clmm-routes/positionsOwned';
@@ -27,8 +28,8 @@ try {
  */
 const UnifiedPositionsOwnedRequestSchema = Type.Object({
   connector: Type.String({
-    description: 'CLMM connector (raydium, meteora, pancakeswap-sol, uniswap, pancakeswap, orca)',
-    enum: ['raydium', 'meteora', 'pancakeswap-sol', 'uniswap', 'pancakeswap', 'orca'],
+    description: 'CLMM connector (raydium, meteora, pancakeswap-sol, uniswap, pancakeswap, orca, aerodrome)',
+    enum: ['raydium', 'meteora', 'pancakeswap-sol', 'uniswap', 'pancakeswap', 'orca', 'aerodrome'],
     default: 'meteora',
     examples: ['meteora'],
   }),
@@ -106,6 +107,8 @@ async function getEthereumPositionsOwned(
       return await uniswapGetPositionsOwned(fastify, network, walletAddress);
     case 'pancakeswap':
       return await pancakeswapGetPositionsOwned(fastify, network, walletAddress);
+    case 'aerodrome':
+      return await aerodromeGetPositionsOwned(network, walletAddress);
     default:
       throw fastify.httpErrors.badRequest(`Unsupported Ethereum CLMM connector: ${connector}`);
   }

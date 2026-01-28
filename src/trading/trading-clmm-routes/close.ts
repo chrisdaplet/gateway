@@ -3,6 +3,7 @@ import { FastifyPluginAsync } from 'fastify';
 
 import { getEthereumChainConfig } from '../../chains/ethereum/ethereum.config';
 import { getSolanaChainConfig } from '../../chains/solana/solana.config';
+import { closePosition as aerodromeClosePosition } from '../../connectors/aerodrome/clmm-routes/closePosition';
 import { closePosition as meteoraClosePosition } from '../../connectors/meteora/clmm-routes/closePosition';
 import { closePosition as orcaClosePosition } from '../../connectors/orca/clmm-routes/closePosition';
 import { closePosition as pancakeswapClosePosition } from '../../connectors/pancakeswap/clmm-routes/closePosition';
@@ -44,7 +45,7 @@ function parseChainNetwork(chainNetwork: string): { chain: string; network: stri
 // Unified schema with connector field
 const UnifiedClosePositionRequest = Type.Object({
   connector: Type.String({
-    description: 'Connector name (uniswap, pancakeswap, raydium, meteora, pancakeswap-sol, orca)',
+    description: 'Connector name (uniswap, pancakeswap, raydium, meteora, pancakeswap-sol, orca, aerodrome)',
     default: 'meteora',
     examples: ['meteora'],
   }),
@@ -107,6 +108,9 @@ export const closePositionRoute: FastifyPluginAsync = async (fastify) => {
 
           case 'orca':
             return await orcaClosePosition(network, walletAddress, positionAddress);
+
+          case 'aerodrome':
+            return await aerodromeClosePosition(network, walletAddress, positionAddress);
 
           default:
             throw httpErrors.badRequest(`Unsupported connector: ${connector}`);

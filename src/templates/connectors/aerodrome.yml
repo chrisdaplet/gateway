@@ -1,0 +1,5 @@
+# Aerodrome Slipstream Configuration
+# Aerodrome is a concentrated liquidity DEX on Base chain
+
+# Default slippage percentage for swaps and position operations (2%)
+slippagePct: 2
