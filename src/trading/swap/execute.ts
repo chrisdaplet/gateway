@@ -5,6 +5,7 @@ import { FastifyPluginAsync } from 'fastify';
 import { getEthereumChainConfig, getEthereumNetworkConfig } from '../../chains/ethereum/ethereum.config';
 import { getSolanaChainConfig, getSolanaNetworkConfig } from '../../chains/solana/solana.config';
 import { executeSwap as zeroXRouterExecuteSwap } from '../../connectors/0x/router-routes/executeSwap';
+import { executeSwap as aerodromeClmmExecuteSwap } from '../../connectors/aerodrome/clmm-routes/executeSwap';
 import { executeSwap as jupiterRouterExecuteSwap } from '../../connectors/jupiter/router-routes/executeSwap';
 import { executeSwap as meteoraClmmExecuteSwap } from '../../connectors/meteora/clmm-routes/executeSwap';
 import { executeSwap as orcaClmmExecuteSwap } from '../../connectors/orca/clmm-routes/executeSwap';
@@ -295,6 +296,17 @@ async function executeEthereumSwap(
       return await pancakeswapClmmExecuteSwap(walletAddress, network, baseToken, quoteToken, amount, side, slippagePct);
     } else if (providerKey === '0x/router') {
       return await zeroXRouterExecuteSwap(walletAddress, network, baseToken, quoteToken, amount, side, slippagePct);
+    } else if (providerKey === 'aerodrome/clmm') {
+      return await aerodromeClmmExecuteSwap(
+        network,
+        walletAddress,
+        baseToken,
+        quoteToken,
+        amount,
+        side,
+        poolAddress,
+        slippagePct,
+      );
     }
 
     throw httpErrors.badRequest(`Unsupported swap provider: ${swapProvider}`);

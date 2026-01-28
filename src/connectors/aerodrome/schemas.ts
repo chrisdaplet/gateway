@@ -87,3 +87,27 @@ export const AerodromeClmmQuotePositionRequest = Type.Object({
   quoteTokenAmount: Type.Optional(Type.String({ description: 'Amount of quote token' })),
 });
 export type AerodromeClmmQuotePositionRequestType = Static<typeof AerodromeClmmQuotePositionRequest>;
+
+// Quote Swap Request
+export const AerodromeClmmQuoteSwapRequest = Type.Object({
+  network: Type.Literal('base'),
+  poolAddress: Type.String({ description: 'Pool contract address' }),
+  baseToken: Type.String({ description: 'Base token symbol or address' }),
+  quoteToken: Type.Optional(Type.String({ description: 'Quote token symbol or address' })),
+  amount: Type.Number({ description: 'Amount to swap' }),
+  side: Type.String({ description: 'Trade direction', enum: ['BUY', 'SELL'] }),
+  slippagePct: Type.Optional(Type.Number({ description: 'Slippage tolerance percentage', default: 1 })),
+});
+export type AerodromeClmmQuoteSwapRequestType = Static<typeof AerodromeClmmQuoteSwapRequest>;
+
+// Execute Swap Request
+export const AerodromeClmmExecuteSwapRequest = Type.Object({
+  network: Type.Literal('base'),
+  poolAddress: Type.String({ description: 'Pool contract address' }),
+  baseToken: Type.String({ description: 'Base token symbol or address' }),
+  quoteToken: Type.Optional(Type.String({ description: 'Quote token symbol or address' })),
+  amount: Type.Number({ description: 'Amount to swap' }),
+  side: Type.String({ description: 'Trade direction', enum: ['BUY', 'SELL'] }),
+  slippagePct: Type.Optional(Type.Number({ description: 'Slippage tolerance percentage', default: 1 })),
+});
+export type AerodromeClmmExecuteSwapRequestType = Static<typeof AerodromeClmmExecuteSwapRequest>;
