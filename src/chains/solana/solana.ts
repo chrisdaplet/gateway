@@ -1319,10 +1319,17 @@ export class Solana {
     const serializedTx = tx.serialize();
     const { confirmed, signature, txData } = await this._sendAndConfirmRawTransaction(serializedTx);
 
-    if (confirmed && txData) {
-      const actualFee = this.getFee(txData);
-      logger.info(`Transaction ${signature} confirmed with total fee: ${actualFee.toFixed(6)} SOL`);
-      return { signature, fee: actualFee };
+    if (confirmed) {
+      // Transaction confirmed - txData may be null if RPC lagged behind WebSocket
+      if (txData) {
+        const actualFee = this.getFee(txData);
+        logger.info(`Transaction ${signature} confirmed with total fee: ${actualFee.toFixed(6)} SOL`);
+        return { signature, fee: actualFee };
+      } else {
+        // WebSocket confirmed but couldn't fetch txData - still a success
+        logger.warn(`Transaction ${signature} confirmed but fee data unavailable`);
+        return { signature, fee: 0 };
+      }
     }
 
     throw new Error(`Transaction failed to confirm after ${this.config.confirmRetryCount} attempts`);
@@ -1523,10 +1530,33 @@ export class Solana {
 
       if (confirmationResult.confirmed) {
         logger.info(`✅ Transaction ${signature} confirmed via WebSocket`);
-        const txData = await this.connection.getTransaction(signature, {
-          commitment: 'confirmed',
-          maxSupportedTransactionVersion: 0,
-        });
+
+        // Retry fetching txData with exponential backoff - RPC may lag behind WebSocket
+        let txData = null;
+        const maxRetries = 5;
+        for (let retry = 0; retry < maxRetries; retry++) {
+          try {
+            txData = await this.connection.getTransaction(signature, {
+              commitment: 'confirmed',
+              maxSupportedTransactionVersion: 0,
+            });
+            if (txData) {
+              logger.info(`Retrieved txData on attempt ${retry + 1}`);
+              break;
+            }
+          } catch (fetchError: any) {
+            logger.warn(`Failed to fetch txData attempt ${retry + 1}: ${fetchError.message}`);
+          }
+          // Wait before retry: 500ms, 1s, 2s, 4s, 8s
+          if (retry < maxRetries - 1) {
+            await new Promise(resolve => setTimeout(resolve, 500 * Math.pow(2, retry)));
+          }
+        }
+
+        // Return confirmed even if txData is null - WebSocket confirmation is authoritative
+        if (!txData) {
+          logger.warn(`Transaction ${signature} confirmed via WebSocket but txData unavailable after ${maxRetries} retries`);
+        }
         return { confirmed: true, txData };
       } else {
         logger.warn(`❌ Transaction ${signature} not confirmed via WebSocket within timeout`);

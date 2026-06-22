@@ -4,6 +4,7 @@ import { exec } from 'child_process';
 import { promisify } from 'util';
 
 import fastifyRateLimit from '@fastify/rate-limit';
+import fastifySensible from '@fastify/sensible';
 import fastifySwagger from '@fastify/swagger';
 import fastifySwaggerUi from '@fastify/swagger-ui';
 import { TypeBoxTypeProvider } from '@fastify/type-provider-typebox';
@@ -24,6 +25,8 @@ import { pancakeswapRoutes } from './connectors/pancakeswap/pancakeswap.routes';
 import { pancakeswapSolRoutes } from './connectors/pancakeswap-sol/pancakeswap-sol.routes';
 import { raydiumRoutes } from './connectors/raydium/raydium.routes';
 import { uniswapRoutes } from './connectors/uniswap/uniswap.routes';
+import { aerodromeRoutes } from './connectors/aerodrome/aerodrome.routes';
+import { velodromeRoutes } from './connectors/velodrome/velodrome.routes';
 import { getHttpsOptions } from './https';
 import { poolRoutes } from './pools/pools.routes';
 import { ConfigManagerV2 } from './services/config-manager-v2';
@@ -101,6 +104,14 @@ const swaggerOptions = {
       },
       { name: '/connector/0x', description: '0x connector endpoints' },
       {
+        name: '/connector/aerodrome',
+        description: 'Aerodrome Slipstream connector endpoints (Base chain)',
+      },
+      {
+        name: '/connector/velodrome',
+        description: 'Velodrome Slipstream connector endpoints (Optimism chain)',
+      },
+      {
         name: '/connector/pancakeswap-sol',
         description: 'PancakeSwap Solana connector endpoints',
       },
@@ -165,6 +176,9 @@ const configureGatewayServer = () => {
   if (docsServer) {
     docsServer.withTypeProvider<TypeBoxTypeProvider>();
   }
+
+  // Register @fastify/sensible for httpErrors support across all routes
+  server.register(fastifySensible);
 
   // Register rate limiting globally
   server.register(fastifyRateLimit, {
@@ -267,6 +281,12 @@ const configureGatewayServer = () => {
 
     // 0x routes
     app.register(register0xRoutes);
+
+    // Aerodrome routes (Base chain)
+    app.register(aerodromeRoutes.clmm, { prefix: '/connectors/aerodrome/clmm' });
+
+    // Velodrome routes (Optimism chain)
+    app.register(velodromeRoutes.clmm, { prefix: '/connectors/velodrome/clmm' });
 
     // Pancakeswap routes
     app.register(pancakeswapRoutes.router, {

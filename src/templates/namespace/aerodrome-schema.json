@@ -1,0 +1,21 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "slippagePct": {
+      "type": "number",
+      "description": "Default slippage percentage (e.g., 2 for 2%)"
+    },
+    "networks": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Supported networks"
+    },
+    "tickSpacing": {
+      "type": "integer",
+      "description": "Default tick spacing for CL pools"
+    }
+  },
+  "additionalProperties": false,
+  "required": ["slippagePct"]
+}
