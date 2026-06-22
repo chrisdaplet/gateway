@@ -18,6 +18,8 @@ import { solanaRoutes } from './chains/solana/solana.routes';
 import { configRoutes } from './config/config.routes';
 import { register0xRoutes } from './connectors/0x/0x.routes';
 import { aerodromeRoutes } from './connectors/aerodrome/aerodrome.routes';
+import { bluefinRoutes } from './connectors/bluefin/bluefin.routes';
+import { cetusRoutes } from './connectors/cetus/cetus.routes';
 import { jupiterRoutes } from './connectors/jupiter/jupiter.routes';
 import { meteoraRoutes } from './connectors/meteora/meteora.routes';
 import { orcaRoutes } from './connectors/orca/orca.routes';
@@ -25,6 +27,7 @@ import { pancakeswapRoutes } from './connectors/pancakeswap/pancakeswap.routes';
 import { pancakeswapSolRoutes } from './connectors/pancakeswap-sol/pancakeswap-sol.routes';
 import { raydiumRoutes } from './connectors/raydium/raydium.routes';
 import { uniswapRoutes } from './connectors/uniswap/uniswap.routes';
+import { velodromeRoutes } from './connectors/velodrome/velodrome.routes';
 import { getHttpsOptions } from './https';
 import { poolRoutes } from './pools/pools.routes';
 import { ConfigManagerV2 } from './services/config-manager-v2';
@@ -113,6 +116,18 @@ const swaggerOptions = {
         name: '/connector/aerodrome',
         description: 'Aerodrome Slipstream connector endpoints (Base chain)',
       },
+      {
+        name: '/connector/cetus',
+        description: 'Cetus CLMM connector endpoints (Sui chain)',
+      },
+      {
+        name: '/connector/bluefin',
+        description: 'Bluefin perpetual futures connector endpoints (Sui chain)',
+      },
+      {
+        name: '/connector/velodrome',
+        description: 'Velodrome Slipstream connector endpoints (Optimism chain)',
+      },
     ],
     components: {
       parameters: {
@@ -173,7 +188,7 @@ const configureGatewayServer = () => {
 
   // Register rate limiting globally
   server.register(fastifyRateLimit, {
-    max: 100, // maximum 100 requests
+    max: 300, // maximum 300 requests
     timeWindow: '1 minute', // per 1 minute window
     global: true, // apply to all routes
     errorResponseBuilder: function (_request, context) {
@@ -285,6 +300,16 @@ const configureGatewayServer = () => {
 
     // Aerodrome routes (Base chain CLMM)
     app.register(aerodromeRoutes, { prefix: '/connectors/aerodrome' });
+
+    // Cetus routes (Sui chain CLMM)
+    app.register(cetusRoutes.clmm, { prefix: '/connectors/cetus/clmm' });
+
+    // Bluefin routes (Sui chain Perpetuals)
+    app.register(bluefinRoutes.perp, { prefix: '/connectors/bluefin/perp' });
+
+    // Velodrome routes (Optimism chain CLMM and Gauge)
+    app.register(velodromeRoutes.clmm, { prefix: '/connectors/velodrome/clmm' });
+    app.register(velodromeRoutes.gauge, { prefix: '/connectors/velodrome/gauge' });
   };
 
   // Register routes on main server

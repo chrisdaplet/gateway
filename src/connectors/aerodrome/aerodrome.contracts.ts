@@ -14,6 +14,8 @@ export interface AerodromeContractAddresses {
   factoryAddress: string;
   swapRouterAddress: string;
   quoterAddress: string;
+  voterAddress: string;
+  aeroTokenAddress: string;
 }
 
 export const contractAddresses: { [network: string]: AerodromeContractAddresses } = {
@@ -22,6 +24,8 @@ export const contractAddresses: { [network: string]: AerodromeContractAddresses 
     factoryAddress: '0x5e7BB104d84c7CB9B682AaC2F3d509f5F406809A',
     swapRouterAddress: '0xBE6D8f0d05cC4be24d5167a3eF062215bE6D18a5',
     quoterAddress: '0x254cF9E1E6e233aa1AC962CB9B05b2cfeAaE15b0',
+    voterAddress: '0x16613524e02ad97eDfeF371bC883F2F5d6C480A5',
+    aeroTokenAddress: '0x940181a94A35A4569E4529A3CDfB74e38FD98631',
   },
 };
 
@@ -53,6 +57,22 @@ export function getQuoterAddress(network: string): string {
   const address = contractAddresses[network]?.quoterAddress;
   if (!address) {
     throw new Error(`Aerodrome Quoter address not configured for network: ${network}`);
+  }
+  return address;
+}
+
+export function getVoterAddress(network: string): string {
+  const address = contractAddresses[network]?.voterAddress;
+  if (!address) {
+    throw new Error(`Aerodrome Voter address not configured for network: ${network}`);
+  }
+  return address;
+}
+
+export function getAeroTokenAddress(network: string): string {
+  const address = contractAddresses[network]?.aeroTokenAddress;
+  if (!address) {
+    throw new Error(`Aerodrome AERO token address not configured for network: ${network}`);
   }
   return address;
 }
@@ -275,6 +295,51 @@ export const NFT_POSITION_MANAGER_ABI = [
     stateMutability: 'payable',
     type: 'function',
   },
+  // ERC721 functions needed for staking (approve, getApproved, ownerOf)
+  {
+    inputs: [
+      { internalType: 'address', name: 'to', type: 'address' },
+      { internalType: 'uint256', name: 'tokenId', type: 'uint256' },
+    ],
+    name: 'approve',
+    outputs: [],
+    stateMutability: 'nonpayable',
+    type: 'function',
+  },
+  {
+    inputs: [{ internalType: 'uint256', name: 'tokenId', type: 'uint256' }],
+    name: 'getApproved',
+    outputs: [{ internalType: 'address', name: '', type: 'address' }],
+    stateMutability: 'view',
+    type: 'function',
+  },
+  {
+    inputs: [
+      { internalType: 'address', name: 'owner', type: 'address' },
+      { internalType: 'address', name: 'operator', type: 'address' },
+    ],
+    name: 'isApprovedForAll',
+    outputs: [{ internalType: 'bool', name: '', type: 'bool' }],
+    stateMutability: 'view',
+    type: 'function',
+  },
+  {
+    inputs: [
+      { internalType: 'address', name: 'operator', type: 'address' },
+      { internalType: 'bool', name: 'approved', type: 'bool' },
+    ],
+    name: 'setApprovalForAll',
+    outputs: [],
+    stateMutability: 'nonpayable',
+    type: 'function',
+  },
+  {
+    inputs: [{ internalType: 'uint256', name: 'tokenId', type: 'uint256' }],
+    name: 'ownerOf',
+    outputs: [{ internalType: 'address', name: '', type: 'address' }],
+    stateMutability: 'view',
+    type: 'function',
+  },
 ];
 
 /**
@@ -398,6 +463,193 @@ export const ERC20_ABI = [
     inputs: [{ name: '_owner', type: 'address' }],
     name: 'balanceOf',
     outputs: [{ name: 'balance', type: 'uint256' }],
+    stateMutability: 'view',
+    type: 'function',
+  },
+  {
+    constant: true,
+    inputs: [
+      { name: '_owner', type: 'address' },
+      { name: '_spender', type: 'address' },
+    ],
+    name: 'allowance',
+    outputs: [{ name: '', type: 'uint256' }],
+    stateMutability: 'view',
+    type: 'function',
+  },
+];
+
+/**
+ * Aerodrome Voter ABI - for looking up gauges for pools
+ */
+export const VOTER_ABI = [
+  {
+    inputs: [{ internalType: 'address', name: 'pool', type: 'address' }],
+    name: 'gauges',
+    outputs: [{ internalType: 'address', name: 'gauge', type: 'address' }],
+    stateMutability: 'view',
+    type: 'function',
+  },
+  {
+    inputs: [{ internalType: 'address', name: 'gauge', type: 'address' }],
+    name: 'isGauge',
+    outputs: [{ internalType: 'bool', name: '', type: 'bool' }],
+    stateMutability: 'view',
+    type: 'function',
+  },
+  {
+    inputs: [{ internalType: 'address', name: 'gauge', type: 'address' }],
+    name: 'isAlive',
+    outputs: [{ internalType: 'bool', name: '', type: 'bool' }],
+    stateMutability: 'view',
+    type: 'function',
+  },
+];
+
+/**
+ * Aerodrome CLGauge ABI - for staking/unstaking NFT positions
+ * CLGauge is used for Slipstream (concentrated liquidity) positions
+ *
+ * CRITICAL STAKING FLOW:
+ * 1. Approve gauge for tokenId: nft.approve(gaugeAddress, tokenId)
+ * 2. Call gauge.deposit(tokenId) - ONLY correct way to stake
+ *
+ * WARNING: NEVER use safeTransferFrom() directly to transfer NFTs to gauges!
+ * This bypasses deposit registration and results in PERMANENTLY STUCK FUNDS.
+ *
+ * The gauge.deposit() method internally:
+ *   - Verifies caller owns the NFT
+ *   - Transfers NFT to gauge via safeTransferFrom
+ *   - Registers caller in _stakes mapping (CRITICAL!)
+ *   - Emits Deposit event
+ *
+ * Without proper registration, withdraw() will revert with "NA" (Not Authorized)
+ * and there is NO recovery mechanism - funds are lost forever.
+ */
+export const CL_GAUGE_ABI = [
+  {
+    inputs: [{ internalType: 'uint256', name: 'tokenId', type: 'uint256' }],
+    name: 'deposit',
+    outputs: [],
+    stateMutability: 'nonpayable',
+    type: 'function',
+  },
+  {
+    inputs: [{ internalType: 'uint256', name: 'tokenId', type: 'uint256' }],
+    name: 'withdraw',
+    outputs: [],
+    stateMutability: 'nonpayable',
+    type: 'function',
+  },
+  {
+    inputs: [{ internalType: 'uint256', name: 'tokenId', type: 'uint256' }],
+    name: 'getReward',
+    outputs: [],
+    stateMutability: 'nonpayable',
+    type: 'function',
+  },
+  {
+    inputs: [{ internalType: 'uint256', name: 'tokenId', type: 'uint256' }],
+    name: 'earned',
+    outputs: [{ internalType: 'uint256', name: '', type: 'uint256' }],
+    stateMutability: 'view',
+    type: 'function',
+  },
+  {
+    inputs: [],
+    name: 'rewardToken',
+    outputs: [{ internalType: 'address', name: '', type: 'address' }],
+    stateMutability: 'view',
+    type: 'function',
+  },
+  {
+    inputs: [],
+    name: 'pool',
+    outputs: [{ internalType: 'address', name: '', type: 'address' }],
+    stateMutability: 'view',
+    type: 'function',
+  },
+  {
+    inputs: [],
+    name: 'nft',
+    outputs: [{ internalType: 'address', name: '', type: 'address' }],
+    stateMutability: 'view',
+    type: 'function',
+  },
+  {
+    inputs: [
+      { internalType: 'address', name: 'owner', type: 'address' },
+      { internalType: 'uint256', name: 'tokenId', type: 'uint256' },
+    ],
+    name: 'stakedContains',
+    outputs: [{ internalType: 'bool', name: '', type: 'bool' }],
+    stateMutability: 'view',
+    type: 'function',
+  },
+  {
+    inputs: [{ internalType: 'address', name: 'owner', type: 'address' }],
+    name: 'stakedLength',
+    outputs: [{ internalType: 'uint256', name: '', type: 'uint256' }],
+    stateMutability: 'view',
+    type: 'function',
+  },
+  {
+    inputs: [
+      { internalType: 'address', name: 'owner', type: 'address' },
+      { internalType: 'uint256', name: 'index', type: 'uint256' },
+    ],
+    name: 'stakedValues',
+    outputs: [{ internalType: 'uint256', name: '', type: 'uint256' }],
+    stateMutability: 'view',
+    type: 'function',
+  },
+];
+
+/**
+ * ERC721 ABI - for NFT approvals
+ */
+export const ERC721_ABI = [
+  {
+    inputs: [
+      { internalType: 'address', name: 'to', type: 'address' },
+      { internalType: 'uint256', name: 'tokenId', type: 'uint256' },
+    ],
+    name: 'approve',
+    outputs: [],
+    stateMutability: 'nonpayable',
+    type: 'function',
+  },
+  {
+    inputs: [{ internalType: 'uint256', name: 'tokenId', type: 'uint256' }],
+    name: 'getApproved',
+    outputs: [{ internalType: 'address', name: '', type: 'address' }],
+    stateMutability: 'view',
+    type: 'function',
+  },
+  {
+    inputs: [
+      { internalType: 'address', name: 'owner', type: 'address' },
+      { internalType: 'address', name: 'operator', type: 'address' },
+    ],
+    name: 'isApprovedForAll',
+    outputs: [{ internalType: 'bool', name: '', type: 'bool' }],
+    stateMutability: 'view',
+    type: 'function',
+  },
+  {
+    inputs: [
+      { internalType: 'address', name: 'operator', type: 'address' },
+      { internalType: 'bool', name: 'approved', type: 'bool' },
+    ],
+    name: 'setApprovalForAll',
+    outputs: [],
+    stateMutability: 'nonpayable',
+    type: 'function',
+  },
+  {
+    inputs: [{ internalType: 'uint256', name: 'tokenId', type: 'uint256' }],
+    name: 'ownerOf',
+    outputs: [{ internalType: 'address', name: '', type: 'address' }],
     stateMutability: 'view',
     type: 'function',
   },

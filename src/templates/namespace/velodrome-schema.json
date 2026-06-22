@@ -1,0 +1,27 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "allowedSlippage": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100,
+      "default": 2,
+      "description": "Maximum allowed slippage percentage"
+    },
+    "ttl": {
+      "type": "number",
+      "minimum": 1,
+      "default": 60,
+      "description": "Transaction time-to-live in seconds"
+    },
+    "maximumHops": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 10,
+      "default": 4,
+      "description": "Maximum number of hops for multi-hop swaps"
+    }
+  },
+  "required": []
+}

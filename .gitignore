@@ -25,3 +25,13 @@ src/**/*.js.map
 
 # MCP servers configuration
 .mcp.json
+# Local-only excludes for the customization branch
+.env
+.env.*
+!.env.example
+*credentials*
+*api_secret*
+*.pem
+*.key
+hl_signer*
+HL_SIGNER*

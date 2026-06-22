@@ -1,0 +1,74 @@
+[
+  {
+    "name": "Sui",
+    "symbol": "SUI",
+    "address": "0x2::sui::SUI",
+    "decimals": 9
+  },
+  {
+    "name": "USD Coin",
+    "symbol": "USDC",
+    "address": "0xdba34672e30cb065b1f93e3ab55318768fd6fef66c15942c9f7cb846e2f900e7::usdc::USDC",
+    "decimals": 6
+  },
+  {
+    "name": "Tether USD",
+    "symbol": "USDT",
+    "address": "0xc060006111016b8a020ad5b33834984a437aaa7d3c74c18e09a95d48aceab08c::coin::COIN",
+    "decimals": 6
+  },
+  {
+    "name": "Wrapped ETH",
+    "symbol": "WETH",
+    "address": "0xaf8cd5edc19c4512f4259f0bee101a40d41ebed738ade5874359610ef8eeced5::coin::COIN",
+    "decimals": 8
+  },
+  {
+    "name": "Wrapped BTC",
+    "symbol": "WBTC",
+    "address": "0x027792d9fed7f9844eb4839566001bb6f6cb4804f66aa2da6fe1ee242d896881::coin::COIN",
+    "decimals": 8
+  },
+  {
+    "name": "Cetus Token",
+    "symbol": "CETUS",
+    "address": "0x06864a6f921804860930db6ddbe2e16acdf8504495ea7481637a1c8b9a8fe54b::cetus::CETUS",
+    "decimals": 9
+  },
+  {
+    "name": "Turbos Finance",
+    "symbol": "TURBOS",
+    "address": "0x5d1f47ea69bb0de31c313d7acf89b890dbb8991ea8e03c6c355171f84bb1ba4a::turbos::TURBOS",
+    "decimals": 9
+  },
+  {
+    "name": "DeepBook Token",
+    "symbol": "DEEP",
+    "address": "0xdeeb7a4662eec9f2f3def03fb937a663dddaa2e215b8078a284d026b7946c270::deep::DEEP",
+    "decimals": 6
+  },
+  {
+    "name": "Aftermath Finance",
+    "symbol": "AF",
+    "address": "0x8c5d3b51e5d3ec7c84c77e61f5df22f40c35b4b4a72c3f68e58f76c8b7a54b0b::af::AF",
+    "decimals": 9
+  },
+  {
+    "name": "Scallop",
+    "symbol": "SCA",
+    "address": "0x7016aae72cfc67f2fadf55769c0a7dd54291a583b63051a5ed71081cce836ac6::sca::SCA",
+    "decimals": 9
+  },
+  {
+    "name": "Bluefin",
+    "symbol": "BLUE",
+    "address": "0xe1b45a0e641b9955a20aa0ad1c1f4ad86aad8afb07296d4085e349a50e90bdca::blue::BLUE",
+    "decimals": 9
+  },
+  {
+    "name": "Wrapped SOL (Wormhole)",
+    "symbol": "WSOL",
+    "address": "0xb7844e289a8410e50fb3ca48d69eb9cf29e27d223ef90353fe1bd8e27ff8f3f8::coin::COIN",
+    "decimals": 8
+  }
+]

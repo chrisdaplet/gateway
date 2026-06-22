@@ -114,6 +114,21 @@ export async function openPosition(
   const minBinId = dlmmPool.getBinIdFromPrice(Number(lowerPricePerLamport), true);
   const maxBinId = dlmmPool.getBinIdFromPrice(Number(upperPricePerLamport), false);
 
+  // Validate bin count - Meteora DLMM positions are limited to ~70 bins per position
+  // due to Solana's 10KB account data realloc limit in inner instructions.
+  const MAX_BINS = 70;
+  const binCount = maxBinId - minBinId;
+  if (binCount >= MAX_BINS) {
+    const binStep = dlmmPool.lbPair.binStep;
+    const maxSpreadPct = (Math.pow(1 + binStep / 10000, MAX_BINS) - 1) * 100;
+    throw httpErrors.badRequest(
+      `Position range too wide: ${binCount} bins (max ${MAX_BINS}). ` +
+        `With bin_step=${binStep}, max spread is ~${maxSpreadPct.toFixed(1)}%. ` +
+        `Requested range: ${lowerPrice.toFixed(2)}-${upperPrice.toFixed(2)}. ` +
+        `Narrow your price range or create multiple positions.`,
+    );
+  }
+
   // Don't add SOL rent to the liquidity amounts - rent is separate
   const totalXAmount = new BN(DecimalUtil.toBN(new Decimal(baseTokenAmount || 0), dlmmPool.tokenX.mint.decimals));
   const totalYAmount = new BN(DecimalUtil.toBN(new Decimal(quoteTokenAmount || 0), dlmmPool.tokenY.mint.decimals));

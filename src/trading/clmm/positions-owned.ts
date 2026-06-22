@@ -13,14 +13,21 @@ import { getPositionsOwned as uniswapGetPositionsOwned } from '../../connectors/
 import { PositionInfo, PositionInfoSchema } from '../../schemas/clmm-schema';
 import { logger } from '../../services/logger';
 
-// Get default wallet from Solana config, fallback to Ethereum if Solana doesn't exist
-let defaultWallet: string;
-try {
-  const solanaChainConfig = getSolanaChainConfig();
-  defaultWallet = solanaChainConfig.defaultWallet;
-} catch {
-  const ethereumChainConfig = getEthereumChainConfig();
-  defaultWallet = ethereumChainConfig.defaultWallet;
+/**
+ * Get default wallet for a chain dynamically
+ */
+function getDefaultWalletForChain(chain: string): string | undefined {
+  try {
+    if (chain.toLowerCase() === 'solana') {
+      const solanaChainConfig = getSolanaChainConfig();
+      return solanaChainConfig.defaultWallet;
+    } else {
+      const ethereumChainConfig = getEthereumChainConfig();
+      return ethereumChainConfig.defaultWallet;
+    }
+  } catch {
+    return undefined;
+  }
 }
 
 /**
@@ -40,8 +47,7 @@ const UnifiedPositionsOwnedRequestSchema = Type.Object({
   }),
   walletAddress: Type.Optional(
     Type.String({
-      description: 'Wallet address (optional, uses default wallet if not provided)',
-      default: defaultWallet,
+      description: 'Wallet address (required - specify the wallet address to query)',
     }),
   ),
 });
@@ -125,14 +131,19 @@ export async function getUnifiedPositionsOwned(
 ): Promise<PositionInfo[]> {
   const { chain, network } = parseChainNetwork(chainNetwork);
 
-  logger.info(`[UnifiedCLMM] Getting positions owned using ${connector} on ${chain}/${network}`);
+  // Get default wallet for the specific chain if not provided
+  const effectiveWalletAddress = walletAddress || getDefaultWalletForChain(chain);
+
+  logger.info(
+    `[UnifiedCLMM] Getting positions owned using ${connector} on ${chain}/${network} for wallet: ${effectiveWalletAddress}`,
+  );
 
   switch (chain.toLowerCase()) {
     case 'ethereum':
-      return getEthereumPositionsOwned(fastify, connector, network, walletAddress);
+      return getEthereumPositionsOwned(fastify, connector, network, effectiveWalletAddress);
 
     case 'solana':
-      return getSolanaPositionsOwned(fastify, connector, network, walletAddress);
+      return getSolanaPositionsOwned(fastify, connector, network, effectiveWalletAddress);
 
     default:
       throw fastify.httpErrors.badRequest(`Unsupported chain: ${chain}`);

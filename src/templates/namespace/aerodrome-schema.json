@@ -5,8 +5,17 @@
     "slippagePct": {
       "type": "number",
       "description": "Default slippage percentage for Aerodrome operations (e.g., 2 for 2%)"
+    },
+    "networks": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Supported networks for Aerodrome"
+    },
+    "tickSpacing": {
+      "type": "number",
+      "description": "Default tick spacing for CLMM pools"
     }
   },
   "additionalProperties": false,
-  "required": ["slippagePct"]
+  "required": []
 }

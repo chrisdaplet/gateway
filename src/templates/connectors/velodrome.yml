@@ -1,0 +1,10 @@
+# Velodrome Slipstream Connector Configuration
+
+# Maximum allowed slippage percentage
+allowedSlippage: 2
+
+# Transaction TTL in seconds
+ttl: 60
+
+# Maximum hops for multi-hop swaps
+maximumHops: 4

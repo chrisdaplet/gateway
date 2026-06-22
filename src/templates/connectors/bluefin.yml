@@ -1,0 +1,13 @@
+# Bluefin Perpetual Futures Connector Configuration
+
+# Trading account type: 'cross' or 'isolated'
+tradingAccountType: cross
+
+# Maximum leverage allowed (depends on market)
+maxLeverage: 20
+
+# Default leverage for new positions
+defaultLeverage: 5
+
+# Default time-in-force for orders: GTC, IOC, FOK
+orderTimeInForce: GTC

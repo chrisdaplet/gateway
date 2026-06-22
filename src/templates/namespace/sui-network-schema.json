@@ -1,0 +1,48 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "chainID": {
+      "type": "string",
+      "description": "Chain ID for the Sui network"
+    },
+    "nodeURL": {
+      "type": "string",
+      "description": "RPC endpoint URL for the Sui network"
+    },
+    "nativeCurrencySymbol": {
+      "type": "string",
+      "description": "Symbol of the native currency (SUI)"
+    },
+    "geckoId": {
+      "type": "string",
+      "description": "CoinGecko ID for price data"
+    },
+    "swapProvider": {
+      "type": "string",
+      "description": "Default swap provider connector"
+    },
+    "defaultGasBudget": {
+      "type": "integer",
+      "description": "Default gas budget in MIST for transactions"
+    },
+    "confirmRetryInterval": {
+      "type": "integer",
+      "description": "Confirmation polling interval in seconds"
+    },
+    "confirmRetryCount": {
+      "type": "integer",
+      "description": "Number of confirmation polling attempts"
+    }
+  },
+  "required": [
+    "chainID",
+    "nodeURL",
+    "nativeCurrencySymbol",
+    "geckoId",
+    "defaultGasBudget",
+    "confirmRetryInterval",
+    "confirmRetryCount"
+  ],
+  "additionalProperties": false
+}

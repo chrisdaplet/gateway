@@ -68,7 +68,9 @@ export async function executeSwap(
   // Check allowance
   const routerAddress = getSwapRouterAddress(network);
   const allowance = await tokenInContract.allowance(walletAddress, routerAddress);
-  const amountInRaw = ethers.utils.parseUnits(quote.amountIn.toString(), tokenInDecimals);
+  // Truncate to correct decimals to avoid underflow
+  const amountInStr = quote.amountIn.toFixed(tokenInDecimals);
+  const amountInRaw = ethers.utils.parseUnits(amountInStr, tokenInDecimals);
 
   if (BigNumber.from(allowance).lt(amountInRaw)) {
     const currentFormatted = formatTokenAmount(allowance.toString(), tokenInDecimals);
@@ -84,7 +86,9 @@ export async function executeSwap(
 
   // Build swap parameters
   const deadline = Math.floor(Date.now() / 1000) + 60 * 20; // 20 minutes
-  const minAmountOut = ethers.utils.parseUnits(quote.minAmountOut.toString(), tokenOutDecimals);
+  // Truncate to correct decimals to avoid underflow
+  const minAmountOutStr = quote.minAmountOut.toFixed(tokenOutDecimals);
+  const minAmountOut = ethers.utils.parseUnits(minAmountOutStr, tokenOutDecimals);
 
   const swapParams = {
     tokenIn: quote.tokenIn,

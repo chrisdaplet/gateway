@@ -135,7 +135,9 @@ export async function quoteSwap(
       estimatedInput = (amount / currentPrice) * (1 + slippagePct / 100);
     }
 
-    const estimatedInputRaw = ethers.utils.parseUnits(estimatedInput.toString(), tokenInDecimals);
+    // Truncate to the correct number of decimals to avoid underflow errors
+    const estimatedInputStr = estimatedInput.toFixed(tokenInDecimals);
+    const estimatedInputRaw = ethers.utils.parseUnits(estimatedInputStr, tokenInDecimals);
 
     const quoteParams = {
       tokenIn,

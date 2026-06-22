@@ -67,6 +67,43 @@ export const MeteoraPoolInfoSchema = Type.Composite(
 );
 export type MeteoraPoolInfo = Static<typeof MeteoraPoolInfoSchema>;
 
+// Cetus-specific extension (Sui CLMM)
+export const CetusPoolInfoSchema = Type.Object(
+  {
+    address: Type.String(),
+    baseTokenAddress: Type.String(),
+    quoteTokenAddress: Type.String(),
+    feePct: Type.Number(),
+    price: Type.Number(),
+    baseTokenAmount: Type.Number(),
+    quoteTokenAmount: Type.Number(),
+    tickSpacing: Type.Number(),
+    currentTick: Type.Number(),
+    liquidity: Type.String(),
+  },
+  { $id: 'CetusPoolInfo' },
+);
+export type CetusPoolInfo = Static<typeof CetusPoolInfoSchema>;
+
+// Cetus position info extension
+export const CetusPositionInfoSchema = Type.Object(
+  {
+    address: Type.String(),
+    poolAddress: Type.String(),
+    lowerPrice: Type.Number(),
+    upperPrice: Type.Number(),
+    lowerTick: Type.Number(),
+    upperTick: Type.Number(),
+    liquidity: Type.String(),
+    baseTokenAmount: Type.Number(),
+    quoteTokenAmount: Type.Number(),
+    unclaimedFeesBase: Type.Number(),
+    unclaimedFeesQuote: Type.Number(),
+  },
+  { $id: 'CetusPositionInfo' },
+);
+export type CetusPositionInfo = Static<typeof CetusPositionInfoSchema>;
+
 export const GetPoolInfoRequest = Type.Object(
   {
     network: Type.Optional(Type.String()),

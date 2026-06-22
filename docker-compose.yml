@@ -2,7 +2,12 @@ services:
   gateway:
     restart: always
     container_name: gateway
-    image: hummingbot/gateway:PR543
+    image: hummingbot/gateway:latest
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 4G
     # build: # Uncomment this build section and comment image to build Hummingbot locally
     #   context: .
     #   dockerfile: Dockerfile
@@ -12,6 +17,22 @@ services:
       - ./conf:/home/gateway/conf
       - ./logs:/home/gateway/logs
       - ./certs:/home/gateway/certs
+      # Patch: raise rate limit from 100 to 300 req/min + velodrome routes
+      - ./patches/app.js:/home/gateway/dist/app.js:ro
+      # Patch: add velodrome to connector list
+      - ./patches/getConnectors.js:/home/gateway/dist/config/routes/getConnectors.js:ro
+      # Velodrome connector (Optimism)
+      - ./patches/velodrome:/home/gateway/dist/connectors/velodrome:ro
+      # Aerodrome connector (Base) - updated routes
+      - ./patches/aerodrome:/home/gateway/dist/connectors/aerodrome:ro
+      # Trading routes - unified CLMM positions
+      - ./patches/trading/clmm/positions-owned.js:/home/gateway/dist/trading/clmm/positions-owned.js:ro
     environment:
       - GATEWAY_PASSPHRASE=a # replace with a strong passphrase
       - DEV=true # set to false to require certificates for HTTPS
+    networks:
+      - hummingbot-api_emqx-bridge
+
+networks:
+  hummingbot-api_emqx-bridge:
+    external: true

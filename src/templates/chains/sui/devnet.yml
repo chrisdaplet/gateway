@@ -1,0 +1,14 @@
+chainID: sui:devnet
+nodeURL: https://fullnode.devnet.sui.io:443
+nativeCurrencySymbol: SUI
+geckoId: sui
+swapProvider: bluefin/router
+
+# Default gas budget in MIST (1 SUI = 1e9 MIST)
+defaultGasBudget: 50000000
+
+# Confirmation polling interval in seconds
+confirmRetryInterval: 1
+
+# Number of confirmation polling attempts
+confirmRetryCount: 30

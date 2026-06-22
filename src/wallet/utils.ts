@@ -14,6 +14,7 @@ import fse from 'fs-extra';
 
 import { Ethereum } from '../chains/ethereum/ethereum';
 import { Solana } from '../chains/solana/solana';
+import { Sui } from '../chains/sui/sui';
 import { updateDefaultWallet } from '../config/utils';
 import { ConfigManagerCertPassphrase } from '../services/config-manager-cert-passphrase';
 import {
@@ -60,7 +61,7 @@ export function validateChainName(chain: string): boolean {
   } catch (error) {
     // Fallback to hardcoded list if there's an error
     logger.warn(`Failed to get supported chains: ${error.message}. Using fallback list.`);
-    return ['ethereum', 'solana'].includes(chain.toLowerCase());
+    return ['ethereum', 'solana', 'sui'].includes(chain.toLowerCase());
   }
 }
 
@@ -128,6 +129,11 @@ export async function addWallet(fastify: FastifyInstance, req: AddWalletRequest)
       // Further validate Solana address
       address = Solana.validateAddress(address);
       encryptedPrivateKey = await connection.encrypt(req.privateKey, walletKey);
+    } else if (connection instanceof Sui) {
+      address = connection.getKeypairFromPrivateKey(req.privateKey).toSuiAddress();
+      // Further validate Sui address
+      address = Sui.validateAddress(address);
+      encryptedPrivateKey = await connection.encrypt(req.privateKey, walletKey);
     }
 
     if (address === undefined || encryptedPrivateKey === undefined) {
@@ -172,6 +178,8 @@ export async function removeWallet(fastify: FastifyInstance, req: RemoveWalletRe
       validatedAddress = Ethereum.validateAddress(req.address);
     } else if (req.chain.toLowerCase() === 'solana') {
       validatedAddress = Solana.validateAddress(req.address);
+    } else if (req.chain.toLowerCase() === 'sui') {
+      validatedAddress = Sui.validateAddress(req.address);
     } else {
       // This should not happen due to validateChainName check, but just in case
       throw new Error(`Unsupported chain: ${req.chain}`);
@@ -205,6 +213,8 @@ export async function signMessage(fastify: FastifyInstance, req: SignMessageRequ
       validatedAddress = Ethereum.validateAddress(req.address);
     } else if (req.chain.toLowerCase() === 'solana') {
       validatedAddress = Solana.validateAddress(req.address);
+    } else if (req.chain.toLowerCase() === 'sui') {
+      validatedAddress = Sui.validateAddress(req.address);
     } else {
       throw new Error(`Unsupported chain: ${req.chain}`);
     }
@@ -263,7 +273,7 @@ export async function getWallets(
     await mkdirIfDoesNotExist(walletPath);
 
     // Get only valid chain directories
-    const validChains = ['ethereum', 'solana'];
+    const validChains = ['ethereum', 'solana', 'sui'];
     const allDirs = await getDirectories(walletPath);
     const chains = allDirs.filter((dir) => validChains.includes(dir.toLowerCase()));
 
@@ -285,6 +295,9 @@ export async function getWallets(
             } else if (chain.toLowerCase() === 'solana') {
               // Basic Solana address length check
               return address.length >= 32 && address.length <= 44;
+            } else if (chain.toLowerCase() === 'sui') {
+              // Basic Sui address validation (0x + 64 hex chars)
+              return /^0x[a-fA-F0-9]{64}$/i.test(address);
             }
             return false;
           } catch {
@@ -398,6 +411,17 @@ export async function createWallet(fastify: FastifyInstance, req: CreateWalletRe
       // Get Solana connection for encryption
       const connection = await getInitializedChain<Solana>(req.chain, network);
       encryptedPrivateKey = await connection.encrypt(privateKey, walletKey);
+    } else if (req.chain.toLowerCase() === 'sui') {
+      // Generate Sui keypair
+      const { Ed25519Keypair } = await import('@mysten/sui/keypairs/ed25519');
+      const keypair = Ed25519Keypair.generate();
+      address = keypair.toSuiAddress();
+      // Export private key as base64
+      privateKey = Buffer.from(keypair.getSecretKey()).toString('base64');
+
+      // Get Sui connection for encryption
+      const connection = await getInitializedChain<Sui>(req.chain, network);
+      encryptedPrivateKey = await connection.encrypt(privateKey, walletKey);
     } else if (req.chain.toLowerCase() === 'ethereum') {
       // Generate Ethereum wallet
       const wallet = Wallet.createRandom();
@@ -466,6 +490,8 @@ export async function showPrivateKey(
     validatedAddress = Ethereum.validateAddress(req.address);
   } else if (req.chain.toLowerCase() === 'solana') {
     validatedAddress = Solana.validateAddress(req.address);
+  } else if (req.chain.toLowerCase() === 'sui') {
+    validatedAddress = Sui.validateAddress(req.address);
   } else {
     throw fastify.httpErrors.badRequest(`Unsupported chain: ${req.chain}`);
   }
@@ -492,6 +518,9 @@ export async function showPrivateKey(
     if (req.chain.toLowerCase() === 'solana') {
       const solana = await Solana.getInstance(network);
       privateKey = await solana.decrypt(encryptedPrivateKey, configuredPassphrase);
+    } else if (req.chain.toLowerCase() === 'sui') {
+      const sui = await Sui.getInstance(network);
+      privateKey = await sui.decrypt(encryptedPrivateKey, configuredPassphrase);
     } else {
       const ethereum = await Ethereum.getInstance(network);
       const wallet = await ethereum.decrypt(encryptedPrivateKey, configuredPassphrase);
@@ -535,6 +564,9 @@ export async function sendTransaction(
   } else if (req.chain.toLowerCase() === 'solana') {
     validatedFromAddress = Solana.validateAddress(req.address);
     validatedToAddress = Solana.validateAddress(req.toAddress);
+  } else if (req.chain.toLowerCase() === 'sui') {
+    validatedFromAddress = Sui.validateAddress(req.address);
+    validatedToAddress = Sui.validateAddress(req.toAddress);
   } else {
     throw fastify.httpErrors.badRequest(`Unsupported chain: ${req.chain}`);
   }
@@ -547,6 +579,8 @@ export async function sendTransaction(
 
   if (req.chain.toLowerCase() === 'solana') {
     return await sendSolanaTransaction(fastify, req, validatedFromAddress, validatedToAddress);
+  } else if (req.chain.toLowerCase() === 'sui') {
+    return await sendSuiTransaction(fastify, req, validatedFromAddress, validatedToAddress);
   } else {
     return await sendEthereumTransaction(fastify, req, validatedFromAddress, validatedToAddress);
   }
@@ -707,6 +741,77 @@ async function sendEthereumTransaction(
     };
   } catch (error: unknown) {
     logger.error(`Ethereum send failed: ${(error as Error).message}`);
+    throw fastify.httpErrors.internalServerError(`Transaction failed: ${(error as Error).message}`);
+  }
+}
+
+/**
+ * Send a Sui transaction
+ */
+async function sendSuiTransaction(
+  fastify: FastifyInstance,
+  req: SendTransactionRequest,
+  fromAddress: string,
+  toAddress: string,
+): Promise<SendTransactionResponse> {
+  const { Transaction } = await import('@mysten/sui/transactions');
+
+  const sui = await Sui.getInstance(req.network);
+  const wallet = await sui.getWallet(fromAddress);
+  const amount = parseFloat(req.amount);
+
+  if (isNaN(amount) || amount <= 0) {
+    throw fastify.httpErrors.badRequest('Invalid amount');
+  }
+
+  const tx = new Transaction();
+  let tokenSymbol: string;
+
+  if (!req.token || req.token.toUpperCase() === 'SUI') {
+    // Native SUI transfer
+    const amountMist = BigInt(Math.floor(amount * 1e9));
+    const [coin] = tx.splitCoins(tx.gas, [amountMist]);
+    tx.transferObjects([coin], toAddress);
+    tokenSymbol = 'SUI';
+  } else {
+    // Coin transfer (Sui coins)
+    const tokenInfo = await sui.getToken(req.token);
+    if (!tokenInfo) {
+      throw fastify.httpErrors.badRequest(`Token not found: ${req.token}`);
+    }
+
+    const amountRaw = BigInt(Math.floor(amount * Math.pow(10, tokenInfo.decimals)));
+
+    // Get coins of this type owned by sender
+    const coins = await sui.client.getCoins({
+      owner: fromAddress,
+      coinType: tokenInfo.address,
+    });
+
+    if (coins.data.length === 0) {
+      throw fastify.httpErrors.badRequest(`No ${tokenInfo.symbol} coins found in wallet`);
+    }
+
+    // Use first coin (or merge if needed)
+    const primaryCoin = coins.data[0];
+    const [splitCoin] = tx.splitCoins(tx.object(primaryCoin.coinObjectId), [amountRaw]);
+    tx.transferObjects([splitCoin], toAddress);
+    tokenSymbol = tokenInfo.symbol;
+  }
+
+  try {
+    const { digest, fee } = await sui.signAndExecuteTransaction(tx, wallet);
+
+    return {
+      signature: digest,
+      status: 1, // CONFIRMED
+      amount: req.amount,
+      token: tokenSymbol,
+      toAddress,
+      fee,
+    };
+  } catch (error: unknown) {
+    logger.error(`Sui send failed: ${(error as Error).message}`);
     throw fastify.httpErrors.internalServerError(`Transaction failed: ${(error as Error).message}`);
   }
 }
